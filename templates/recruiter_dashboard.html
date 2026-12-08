@@ -1,71 +1,315 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Recruiter Dashboard</title>
-    <link rel="stylesheet" href="/static/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recruiter Dashboard - SkillSync</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 
-<nav>
-    <div class="nav-left">
-        <a href="/">Back</a>
+<!-- NAVIGATION -->
+<header class="navbar">
+    <div class="nav-container">
+        <a href="/" class="brand-logo">
+            <div class="brand-icon">
+                <i class="fa-solid fa-bolt-lightning"></i>
+            </div>
+            <span class="brand-text">Skill<span>Sync</span></span>
+        </a>
+
+        <nav class="nav-menu">
+            <a href="/" class="nav-link">
+                <i class="fa-solid fa-house"></i> Home
+            </a>
+            <a href="/dashboard" class="nav-link active">
+                <i class="fa-solid fa-table-columns"></i> Dashboard
+            </a>
+            <a href="/shortlist" class="nav-link">
+                <i class="fa-solid fa-star"></i> Shortlist
+                {% if shortlisted_count > 0 %}
+                    <span class="nav-badge">{{ shortlisted_count }}</span>
+                {% endif %}
+            </a>
+            <a href="/logout" class="nav-link" style="color: var(--danger);">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+            </a>
+        </nav>
     </div>
-    <div class="nav-right">
-        <a href="/">Home</a>
-        <a href="/shortlist">Shortlist</a>
-    </div>
-</nav>
+</header>
 
-<div class="card">
+<!-- MAIN DASHBOARD CONTENT -->
+<main class="main-container">
 
-    <h2>Recruiter Dashboard</h2>
-    <p>Search candidates by required skill</p>
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <i class="fa-solid {% if category == 'success' %}fa-circle-check{% elif category == 'danger' %}fa-circle-xmark{% else %}fa-circle-info{% endif %}"></i>
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
 
-    <!-- SEARCH FORM -->
-    <form method="POST" class="search-form">
-        <label>Skill</label>
-        <input type="text" name="skill" placeholder="e.g. python, java" required>
-        <button type="submit">Search</button>
-    </form>
-
-    {% if message %}
-        <p class="message">{{ message }}</p>
-    {% endif %}
-
-    <!-- MATCH COUNT -->
-    {% if results %}
-    <div class="match-count">
-        Matched Candidates: <span>{{ results|length }}</span>
-    </div>
-    {% endif %}
-
-    <!-- RESULTS -->
-    <div id="results">
-    {% for r in results %}
-    <div class="candidate-card">
-
-        <div class="candidate-left">
-            <span class="cand-name">{{ r[1] }}</span>
+    <!-- METRICS OVERVIEW -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon indigo">
+                <i class="fa-solid fa-users"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ total_students }}</div>
+                <div class="stat-label">Total Candidate Profiles</div>
+            </div>
         </div>
 
-        <div class="candidate-right">
-            <a href="/uploads/{{ r[3] }}" target="_blank" class="resume-link">
-                View Resume
-            </a>
-            {% if r[4] == 0 %}
-                <a href="/shortlist_move/{{ r[0] }}" class="move-btn">
-                    Move to Shortlist
+        <div class="stat-card">
+            <div class="stat-icon emerald">
+                <i class="fa-solid fa-user-check"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ shortlisted_count }}</div>
+                <div class="stat-label">Shortlisted Candidates</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon sky">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ count }}</div>
+                <div class="stat-label">Filtered Results Displayed</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEARCH & QUICK FILTER CARD -->
+    <div class="search-container">
+        <form method="POST" action="/dashboard" id="searchForm">
+            <div class="search-form-row">
+                <div class="search-input-wrapper">
+                    <i class="fa-solid fa-magnifying-glass search-input-icon"></i>
+                    <input 
+                        type="text" 
+                        name="skill" 
+                        id="skillInput"
+                        class="search-input" 
+                        placeholder="Search by required skill (e.g. python, java, sql, react)..." 
+                        value="{{ skill_input }}"
+                    >
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fa-solid fa-filter"></i>
+                    <span>Search Candidates</span>
+                </button>
+                {% if skill_input %}
+                    <a href="/dashboard?skill=" class="btn btn-secondary btn-lg" title="Clear Filter">
+                        <i class="fa-solid fa-xmark"></i>
+                        <span>Clear</span>
+                    </a>
+                {% endif %}
+            </div>
+
+            <!-- POPULAR SKILL PILLS -->
+            <div class="quick-filter-container">
+                <span class="quick-filter-label">
+                    <i class="fa-solid fa-bolt"></i> Quick Filters:
+                </span>
+                {% for pskill in popular_skills %}
+                    <button 
+                        type="button" 
+                        class="filter-pill {% if skill_input and pskill.lower() in skill_input.lower() %}active{% endif %}"
+                        onclick="setSearchSkill('{{ pskill }}')"
+                    >
+                        #{{ pskill }}
+                    </button>
+                {% endfor %}
+            </div>
+        </form>
+    </div>
+
+    <!-- RESULTS SECTION -->
+    <div id="results">
+        <div class="results-header">
+            <div class="results-count">
+                {% if skill_input %}
+                    Matching Candidates for "<strong>{{ skill_input }}</strong>": <strong>{{ count }}</strong>
+                {% else %}
+                    Showing All Registered Candidates: <strong>{{ count }}</strong>
+                {% endif %}
+            </div>
+
+            {% if shortlisted_count > 0 %}
+                <a href="/shortlist" class="btn btn-success btn-sm">
+                    <i class="fa-solid fa-star"></i>
+                    <span>Review Shortlist ({{ shortlisted_count }})</span>
                 </a>
-            {% else %}
-                <span class="shortlisted">✔ Shortlisted</span>
-                <a href="/undo_shortlist/{{ r[0] }}" class="undo-btn">Undo</a>
             {% endif %}
         </div>
 
-    </div>
-    {% endfor %}
+        {% if message %}
+            <div class="alert alert-warning">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>{{ message }}</span>
+            </div>
+        {% endif %}
 
-</div>
+        {% if results %}
+            <div class="candidate-list">
+                {% for r in results %}
+                    <div class="candidate-card {% if r.shortlisted %}is-shortlisted{% endif %}" id="candidate-{{ r.id }}">
+                        <div class="candidate-main">
+                            <!-- Initials Avatar -->
+                            <div class="candidate-avatar">
+                                {{ r.name[:2]|upper }}
+                            </div>
+
+                            <div class="candidate-details">
+                                <div class="candidate-name-row">
+                                    <span class="candidate-name">{{ r.name }}</span>
+                                    <span class="candidate-exp-badge">
+                                        <i class="fa-solid fa-briefcase"></i> {{ r.experience }}
+                                    </span>
+                                    {% if r.shortlisted %}
+                                        <span class="candidate-badge-shortlisted">
+                                            <i class="fa-solid fa-check"></i> Shortlisted
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="candidate-meta">
+                                    <span><i class="fa-solid fa-envelope"></i> {{ r.email }}</span>
+                                    {% if r.phone %}
+                                        <span><i class="fa-solid fa-phone"></i> {{ r.phone }}</span>
+                                    {% endif %}
+                                    <span><i class="fa-solid fa-graduation-cap"></i> {{ r.education }}</span>
+                                    <span><i class="fa-solid fa-calendar-check"></i> Class of {{ r.year }}</span>
+                                    {% if r.city or r.state %}
+                                        <span><i class="fa-solid fa-location-dot"></i> {{ r.city }}{% if r.state %}, {{ r.state }}{% endif %}{% if r.nationality %} ({{ r.nationality }}){% endif %}</span>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Extracted Skills -->
+                                <div class="candidate-skills">
+                                    {% if r.skills %}
+                                        {% for s in r.skills %}
+                                            <span class="skill-tag {% if skill_input and s.lower() in skill_input.lower() %}highlighted{% endif %}">
+                                                {{ s }}
+                                            </span>
+                                        {% endfor %}
+                                    {% else %}
+                                        <span class="skill-tag" style="color: var(--slate-400);">No skills detected</span>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Online Profiles / Portfolio -->
+                                {% if r.linkedin or r.github or r.portfolio %}
+                                    <div class="candidate-links">
+                                        {% if r.linkedin %}
+                                            <a href="{{ r.linkedin }}" target="_blank" class="social-pill linkedin" title="LinkedIn Profile">
+                                                <i class="fa-brands fa-linkedin" style="color: #0077b5;"></i> LinkedIn
+                                            </a>
+                                        {% endif %}
+                                        {% if r.github %}
+                                            <a href="{{ r.github }}" target="_blank" class="social-pill github" title="GitHub Profile">
+                                                <i class="fa-brands fa-github"></i> GitHub
+                                            </a>
+                                        {% endif %}
+                                        {% if r.portfolio %}
+                                            <a href="{{ r.portfolio }}" target="_blank" class="social-pill portfolio" title="Personal Portfolio">
+                                                <i class="fa-solid fa-globe" style="color: var(--success);"></i> Portfolio
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="candidate-actions">
+                            <a href="/uploads/{{ r.resume }}" target="_blank" class="btn btn-secondary btn-sm" title="View PDF Resume">
+                                <i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i>
+                                <span>Resume</span>
+                            </a>
+
+                            <a href="/candidate/edit/{{ r.id }}" class="btn btn-secondary btn-sm" title="Edit Candidate Profile">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                                <span>Edit</span>
+                            </a>
+
+                            {% if r.shortlisted == 0 %}
+                                <a href="/shortlist_move/{{ r.id }}" class="btn btn-primary btn-sm">
+                                    <i class="fa-solid fa-user-plus"></i>
+                                    <span>Shortlist</span>
+                                </a>
+                            {% else %}
+                                <a href="/undo_shortlist/{{ r.id }}" class="btn btn-outline-danger btn-sm" title="Remove from shortlist">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                    <span>Undo</span>
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <!-- EMPTY STATE -->
+            <div class="empty-state">
+                <div class="empty-state-icon">
+                    <i class="fa-solid fa-user-slash"></i>
+                </div>
+                <h3 class="empty-state-title">No Candidates Found</h3>
+                <p class="empty-state-desc">
+                    {% if skill_input %}
+                        No applicants matched the skill filter "<strong>{{ skill_input }}</strong>". Try searching for different keywords or clear filters.
+                    {% else %}
+                        No student applicants have registered in the system yet.
+                    {% endif %}
+                </p>
+                {% if skill_input %}
+                    <a href="/dashboard?skill=" class="btn btn-primary">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                        <span>Reset All Filters</span>
+                    </a>
+                {% else %}
+                    <a href="/student" class="btn btn-primary" target="_blank">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span>Upload a Sample Resume</span>
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+</main>
+
+<!-- JAVASCRIPT FOR QUICK PILLS -->
+<script>
+    function setSearchSkill(skillName) {
+        var input = document.getElementById('skillInput');
+        input.value = skillName;
+        document.getElementById('searchForm').submit();
+    }
+</script>
+
+<!-- FOOTER -->
+<footer class="app-footer">
+    <div class="footer-container">
+        <div class="brand-logo" style="font-size: 15px;">
+            <div class="brand-icon" style="width: 24px; height: 24px; font-size: 12px;">
+                <i class="fa-solid fa-bolt-lightning"></i>
+            </div>
+            <span>SkillSync</span>
+        </div>
+        <p>© 2026 SkillSync Recruiter Dashboard</p>
+    </div>
+</footer>
 
 </body>
 </html>
+

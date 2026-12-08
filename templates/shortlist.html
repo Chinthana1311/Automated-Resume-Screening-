@@ -1,41 +1,394 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Shortlisted Candidates</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shortlisted Candidates - SkillSync</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 
-<nav>
-    <div class="nav-left">
-        <a href="/">Back</a>
+<!-- NAVIGATION -->
+<header class="navbar">
+    <div class="nav-container">
+        <a href="/" class="brand-logo">
+            <div class="brand-icon">
+                <i class="fa-solid fa-bolt-lightning"></i>
+            </div>
+            <span class="brand-text">Skill<span>Sync</span></span>
+        </a>
+
+        <nav class="nav-menu">
+            <a href="/" class="nav-link">
+                <i class="fa-solid fa-house"></i> Home
+            </a>
+            <a href="/dashboard" class="nav-link">
+                <i class="fa-solid fa-table-columns"></i> Dashboard
+            </a>
+            <a href="/shortlist" class="nav-link active">
+                <i class="fa-solid fa-star"></i> Shortlist
+                {% if count > 0 %}
+                    <span class="nav-badge">{{ count }}</span>
+                {% endif %}
+            </a>
+            <a href="/logout" class="nav-link" style="color: var(--danger);">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+            </a>
+        </nav>
     </div>
-    <div class="nav-right">
-        <a href="/recruiter">Home</a>
-        <a href="/dashboard">Dashboard</a>
+</header>
+
+<!-- MAIN CONTENT -->
+<main class="main-container">
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <i class="fa-solid {% if category == 'success' %}fa-circle-check{% elif category == 'danger' %}fa-circle-xmark{% else %}fa-circle-info{% endif %}"></i>
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- PAGE HEADER -->
+    <div class="results-header" style="margin-bottom: 24px;">
+        <div>
+            <h1 style="font-size: 26px; font-weight: 800; color: var(--slate-900);">Shortlisted Talent Pool</h1>
+            <p style="color: var(--slate-500); font-size: 14px;">Edit or rewrite your email message and send to all candidates or an individual candidate.</p>
+        </div>
+        <a href="/dashboard" class="btn btn-secondary">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Candidate Search</span>
+        </a>
     </div>
-</nav>
 
-<div class="card">
-   <h2>Shortlisted Candidates</h2>
+    {% if data %}
+        <!-- EMAIL DISPATCH PANEL -->
+        <div class="email-dispatch-card email-dispatch-vertical">
+            <div class="email-dispatch-header">
+                <div class="email-dispatch-info">
+                    <h3>
+                        <i class="fa-solid fa-envelope-open-text" style="color: #38bdf8;"></i>
+                        Automated Candidate Outreach
+                    </h3>
+                    <p>Edit or rewrite the subject and message below before sending to all {{ count }} candidate{{ 's' if count != 1 else '' }} — or click <strong>Send Mail</strong> on any individual candidate card.</p>
+                </div>
+                <span class="email-sender-pill">
+                    <i class="fa-solid fa-paper-plane"></i> From: {{ sender_email }}
+                </span>
+            </div>
 
-{% for d in data %}
-<div class="candidate-row">
+            <form action="/send_mail" method="POST" class="email-editor-form" onsubmit="return confirm('Send this email to all {{ count }} shortlisted candidate(s)?');">
+                <div class="email-editor-field">
+                    <label for="bulkMailSubject">Email Subject</label>
+                    <input type="text" id="bulkMailSubject" name="subject" class="email-editor-input" value="{{ default_subject }}" required>
+                </div>
 
-    <div>
-        <b>{{ d[1] }}</b><br>
-        <small>{{ d[2] }}</small>
+                <div class="email-editor-field">
+                    <label for="bulkMailBody">Email Message (Editable)</label>
+                    <textarea id="bulkMailBody" name="body" class="email-editor-textarea" rows="8" required>{{ default_body }}</textarea>
+                    <div class="email-editor-hint">
+                        Tip: Use <code>{name}</code> anywhere in the message to insert each candidate's name automatically.
+                    </div>
+                </div>
+
+                <div class="email-editor-actions">
+                    <div class="email-editor-secondary-btns">
+                        <button type="button" id="bulkClearBtn" class="btn btn-sm btn-dark-ghost">
+                            <i class="fa-solid fa-pen"></i>
+                            <span>Rewrite (Clear)</span>
+                        </button>
+                        <button type="button" id="bulkResetBtn" class="btn btn-sm btn-dark-ghost">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>Reset Default</span>
+                        </button>
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>Send Notification to All ({{ count }})</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- CANDIDATES LIST -->
+        <div class="candidate-list">
+            {% for d in data %}
+                <div class="candidate-card is-shortlisted" id="candidate-{{ d.id }}">
+                    <div class="candidate-main">
+                        <!-- Initials Avatar -->
+                        <div class="candidate-avatar" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                            {{ d.name[:2]|upper }}
+                        </div>
+
+                        <div class="candidate-details">
+                            <div class="candidate-name-row">
+                                <span class="candidate-name">{{ d.name }}</span>
+                                <span class="candidate-exp-badge">
+                                    <i class="fa-solid fa-briefcase"></i> {{ d.experience }}
+                                </span>
+                                <span class="candidate-badge-shortlisted">
+                                    <i class="fa-solid fa-check"></i> Ready for Outreach
+                                </span>
+                            </div>
+
+                            <div class="candidate-meta">
+                                <span><i class="fa-solid fa-envelope"></i> {{ d.email }}</span>
+                                {% if d.phone %}
+                                    <span><i class="fa-solid fa-phone"></i> {{ d.phone }}</span>
+                                {% endif %}
+                                <span><i class="fa-solid fa-graduation-cap"></i> {{ d.education }}</span>
+                                <span><i class="fa-solid fa-calendar-check"></i> Class of {{ d.year }}</span>
+                                {% if d.city or d.state %}
+                                    <span><i class="fa-solid fa-location-dot"></i> {{ d.city }}{% if d.state %}, {{ d.state }}{% endif %}{% if d.nationality %} ({{ d.nationality }}){% endif %}</span>
+                                {% endif %}
+                            </div>
+
+                            <!-- Skills -->
+                            <div class="candidate-skills">
+                                {% if d.skills %}
+                                    {% for s in d.skills %}
+                                        <span class="skill-tag">{{ s }}</span>
+                                    {% endfor %}
+                                {% else %}
+                                    <span class="skill-tag" style="color: var(--slate-400);">No skills detected</span>
+                                {% endif %}
+                            </div>
+
+                            <!-- Online Profiles / Portfolio -->
+                            {% if d.linkedin or d.github or d.portfolio %}
+                                <div class="candidate-links">
+                                    {% if d.linkedin %}
+                                        <a href="{{ d.linkedin }}" target="_blank" class="social-pill linkedin" title="LinkedIn Profile">
+                                            <i class="fa-brands fa-linkedin" style="color: #0077b5;"></i> LinkedIn
+                                        </a>
+                                    {% endif %}
+                                    {% if d.github %}
+                                        <a href="{{ d.github }}" target="_blank" class="social-pill github" title="GitHub Profile">
+                                            <i class="fa-brands fa-github"></i> GitHub
+                                        </a>
+                                    {% endif %}
+                                    {% if d.portfolio %}
+                                        <a href="{{ d.portfolio }}" target="_blank" class="social-pill portfolio" title="Personal Portfolio">
+                                            <i class="fa-solid fa-globe" style="color: var(--success);"></i> Portfolio
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="candidate-actions">
+                        <button type="button"
+                                class="btn btn-primary btn-sm open-single-mail-btn"
+                                data-id="{{ d.id }}"
+                                data-name="{{ d.name }}"
+                                data-email="{{ d.email }}"
+                                title="Edit and send email to {{ d.name }}">
+                            <i class="fa-solid fa-envelope"></i>
+                            <span>Send Mail</span>
+                        </button>
+
+                        <a href="/uploads/{{ d.resume }}" target="_blank" class="btn btn-secondary btn-sm" title="View PDF Resume">
+                            <i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i>
+                            <span>Resume</span>
+                        </a>
+
+                        <a href="/candidate/edit/{{ d.id }}" class="btn btn-secondary btn-sm" title="Edit Candidate Profile">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                            <span>Edit</span>
+                        </a>
+
+                        <a href="/undo_shortlist/{{ d.id }}" class="btn btn-outline-danger btn-sm" title="Remove from shortlist">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>Remove</span>
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- INDIVIDUAL CANDIDATE EMAIL MODAL -->
+        <div id="singleMailModal" class="mail-modal-backdrop" aria-hidden="true">
+            <div class="mail-modal-card" role="dialog" aria-modal="true" aria-labelledby="modalMailTitle">
+                <div class="mail-modal-header">
+                    <div>
+                        <h3 id="modalMailTitle">Compose & Send Email</h3>
+                        <p class="mail-modal-recipient">
+                            From: <strong>{{ sender_email }}</strong> &nbsp;&rarr;&nbsp; To: <strong id="modalRecipientInfo"></strong>
+                        </p>
+                    </div>
+                    <button type="button" id="closeSingleMailModal" class="mail-modal-close" title="Close">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <form action="/send_mail" method="POST">
+                    <input type="hidden" name="candidate_id" id="modalCandidateId">
+
+                    <div class="form-group">
+                        <label for="modalMailSubject">Subject</label>
+                        <input type="text" id="modalMailSubject" name="subject" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modalMailBody">Message (Edit or rewrite before sending)</label>
+                        <textarea id="modalMailBody" name="body" class="form-control mail-modal-textarea" rows="10" required></textarea>
+                    </div>
+
+                    <div class="mail-modal-footer">
+                        <div class="email-editor-secondary-btns">
+                            <button type="button" id="modalClearBtn" class="btn btn-secondary btn-sm">
+                                <i class="fa-solid fa-pen"></i>
+                                <span>Rewrite (Clear)</span>
+                            </button>
+                            <button type="button" id="modalResetBtn" class="btn btn-secondary btn-sm">
+                                <i class="fa-solid fa-rotate-left"></i>
+                                <span>Reset Default</span>
+                            </button>
+                        </div>
+
+                        <div class="email-editor-secondary-btns">
+                            <button type="button" id="modalCancelBtn" class="btn btn-secondary btn-sm">Cancel</button>
+                            <button type="submit" class="btn btn-success btn-sm">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>Send Email</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    {% else %}
+        <!-- EMPTY STATE -->
+        <div class="empty-state">
+            <div class="empty-state-icon" style="color: var(--primary); background: var(--primary-light);">
+                <i class="fa-regular fa-star"></i>
+            </div>
+            <h3 class="empty-state-title">No Candidates Shortlisted Yet</h3>
+            <p class="empty-state-desc">
+                Your shortlist pool is currently empty. Explore the candidate database on the dashboard and click "Shortlist" to add top matching profiles here.
+            </p>
+            <a href="/dashboard" class="btn btn-primary btn-lg">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <span>Explore Candidates on Dashboard</span>
+            </a>
+        </div>
+    {% endif %}
+
+</main>
+
+<!-- FOOTER -->
+<footer class="app-footer">
+    <div class="footer-container">
+        <div class="brand-logo" style="font-size: 15px;">
+            <div class="brand-icon" style="width: 24px; height: 24px; font-size: 12px;">
+                <i class="fa-solid fa-bolt-lightning"></i>
+            </div>
+            <span>SkillSync</span>
+        </div>
+        <p>© 2026 SkillSync Shortlist Management</p>
     </div>
+</footer>
 
-    <a href="/uploads/{{ d[3] }}" target="_blank">View Resume</a>
+{% if data %}
+<script>
+    (function () {
+        const DEFAULT_SUBJECT = {{ default_subject | tojson }};
+        const DEFAULT_BODY = {{ default_body | tojson }};
 
-</div>
-{% endfor %}
+        const bulkSubject = document.getElementById("bulkMailSubject");
+        const bulkBody = document.getElementById("bulkMailBody");
+        const bulkClearBtn = document.getElementById("bulkClearBtn");
+        const bulkResetBtn = document.getElementById("bulkResetBtn");
 
-<form action="/send_mail" method="post">
-    <button type="submit" class="mail-btn">Send Mail to All</button>
-</form>
+        const modal = document.getElementById("singleMailModal");
+        const modalCandidateId = document.getElementById("modalCandidateId");
+        const modalRecipientInfo = document.getElementById("modalRecipientInfo");
+        const modalSubject = document.getElementById("modalMailSubject");
+        const modalBody = document.getElementById("modalMailBody");
+        const modalClearBtn = document.getElementById("modalClearBtn");
+        const modalResetBtn = document.getElementById("modalResetBtn");
+        const modalCloseBtn = document.getElementById("closeSingleMailModal");
+        const modalCancelBtn = document.getElementById("modalCancelBtn");
 
-</div>
+        let activeCandidateName = "";
+
+        function personalize(template, name) {
+            return template.replaceAll("{name}", name).replaceAll("<Candidate Name>", name);
+        }
+
+        bulkClearBtn.addEventListener("click", function () {
+            bulkBody.value = "";
+            bulkBody.focus();
+        });
+
+        bulkResetBtn.addEventListener("click", function () {
+            bulkSubject.value = DEFAULT_SUBJECT;
+            bulkBody.value = DEFAULT_BODY;
+        });
+
+        function openModal(id, name, email) {
+            activeCandidateName = name || "Candidate";
+            modalCandidateId.value = id;
+            modalRecipientInfo.textContent = activeCandidateName + " (" + email + ")";
+            modalSubject.value = bulkSubject.value.trim() || DEFAULT_SUBJECT;
+            const currentTemplate = bulkBody.value.trim() || DEFAULT_BODY;
+            modalBody.value = personalize(currentTemplate, activeCandidateName);
+            modal.classList.add("is-open");
+            modal.setAttribute("aria-hidden", "false");
+        }
+
+        function closeModal() {
+            modal.classList.remove("is-open");
+            modal.setAttribute("aria-hidden", "true");
+        }
+
+        document.querySelectorAll(".open-single-mail-btn").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                openModal(
+                    btn.getAttribute("data-id"),
+                    btn.getAttribute("data-name"),
+                    btn.getAttribute("data-email")
+                );
+            });
+        });
+
+        modalClearBtn.addEventListener("click", function () {
+            modalBody.value = "";
+            modalBody.focus();
+        });
+
+        modalResetBtn.addEventListener("click", function () {
+            modalSubject.value = DEFAULT_SUBJECT;
+            modalBody.value = personalize(DEFAULT_BODY, activeCandidateName);
+        });
+
+        modalCloseBtn.addEventListener("click", closeModal);
+        modalCancelBtn.addEventListener("click", closeModal);
+
+        modal.addEventListener("click", function (e) {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape" && modal.classList.contains("is-open")) {
+                closeModal();
+            }
+        });
+    })();
+</script>
+{% endif %}
+
 </body>
 </html>

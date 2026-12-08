@@ -1,44 +1,411 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Student Registration</title>
-    <link rel="stylesheet" href="/static/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration - SkillSync</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 
-<nav>
-    <div class="nav-left">
-        <a href="/">Back</a>
+<!-- NAVIGATION -->
+<header class="navbar">
+    <div class="nav-container">
+        <a href="/" class="brand-logo">
+            <div class="brand-icon">
+                <i class="fa-solid fa-bolt-lightning"></i>
+            </div>
+            <span class="brand-text">Skill<span>Sync</span></span>
+        </a>
+
+        <nav class="nav-menu">
+            <a href="/" class="nav-link">
+                <i class="fa-solid fa-house"></i> Home
+            </a>
+            <a href="/student" class="nav-link active">
+                <i class="fa-solid fa-graduation-cap"></i> Student Registration
+            </a>
+            <a href="/recruiter" class="nav-btn-primary">
+                <i class="fa-solid fa-user-tie"></i> Recruiter Portal
+            </a>
+        </nav>
     </div>
-    <div class="nav-right">
-        <a href="/">Home</a>
+</header>
+
+<!-- MAIN CONTENT -->
+<main class="main-container">
+    <div class="medium-container">
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="alert-container">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            <i class="fa-solid {% if category == 'success' %}fa-circle-check{% elif category == 'danger' %}fa-circle-xmark{% else %}fa-circle-info{% endif %}"></i>
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h1 class="card-title">
+                        <i class="fa-solid fa-file-arrow-up" style="color: var(--primary);"></i>
+                        Student Registration & Screening
+                    </h1>
+                    <p class="card-subtitle">Submit your profile and resume. Our parser will automatically extract, index, and match your technical skills.</p>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <form method="POST" action="/student" enctype="multipart/form-data" id="studentForm">
+                    
+                    <!-- SECTION 1: PERSONAL & CONTACT DETAILS -->
+                    <div class="form-section" style="margin-top: 0;">
+                        <div class="form-section-title">
+                            <i class="fa-solid fa-user-circle" style="color: var(--primary);"></i>
+                            Personal & Contact Information
+                        </div>
+                        <div class="form-section-desc">Basic identification and primary contact details</div>
+                    </div>
+
+                    <div class="form-row-3">
+                        <!-- Full Name -->
+                        <div class="form-group">
+                            <label class="form-label" for="name">Full Name <span style="color: var(--danger);">*</span></label>
+                            <div class="input-with-icon">
+                                <i class="fa-solid fa-user input-icon"></i>
+                                <input 
+                                    type="text" 
+                                    id="name"
+                                    name="name" 
+                                    class="form-control" 
+                                    placeholder="e.g. Alex Morgan" 
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Email ID -->
+                        <div class="form-group">
+                            <label class="form-label" for="email">Email Address <span style="color: var(--danger);">*</span></label>
+                            <div class="input-with-icon">
+                                <i class="fa-solid fa-envelope input-icon"></i>
+                                <input 
+                                    type="email" 
+                                    id="email"
+                                    name="email" 
+                                    class="form-control" 
+                                    placeholder="e.g. alex@example.com" 
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Mobile Number -->
+                        <div class="form-group">
+                            <label class="form-label" for="phone">Mobile Number <span style="color: var(--danger);">*</span></label>
+                            <div class="input-with-icon">
+                                <i class="fa-solid fa-phone input-icon"></i>
+                                <input 
+                                    type="tel" 
+                                    id="phone"
+                                    name="phone" 
+                                    class="form-control" 
+                                    placeholder="e.g. +91 9876543210" 
+                                    required
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 2: ACADEMIC & EXPERIENCE -->
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <i class="fa-solid fa-graduation-cap" style="color: var(--primary);"></i>
+                            Education & Experience
+                        </div>
+                        <div class="form-section-desc">Your degree, graduation timeline, and career level</div>
+                    </div>
+
+                    <div class="form-row-3">
+                        <!-- Education -->
+                        <div class="form-group">
+                            <label class="form-label" for="education">Degree & Major <span style="color: var(--danger);">*</span></label>
+                            <div class="input-with-icon">
+                                <i class="fa-solid fa-school input-icon"></i>
+                                <input 
+                                    type="text" 
+                                    id="education"
+                                    name="education" 
+                                    class="form-control" 
+                                    placeholder="e.g. B.Tech CSE" 
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Year of Passing -->
+                        <div class="form-group">
+                            <label class="form-label" for="year">Graduation Year <span style="color: var(--danger);">*</span></label>
+                            <div class="input-with-icon">
+                                <i class="fa-solid fa-calendar input-icon"></i>
+                                <input 
+                                    type="text" 
+                                    id="year"
+                                    name="year" 
+                                    class="form-control" 
+                                    placeholder="e.g. 2025" 
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Years of Experience -->
+                        <div class="form-group">
+                            <label class="form-label" for="experience">Years of Experience <span style="color: var(--danger);">*</span></label>
+                            <div class="input-with-icon">
+                                <i class="fa-solid fa-briefcase input-icon"></i>
+                                <select id="experience" name="experience" class="form-control" required>
+                                    <option value="" disabled selected>Select Experience</option>
+                                    <option value="0-2 Years">0-2 Years (Fresher / Junior)</option>
+                                    <option value="3-5 Years">3-5 Years (Mid-Level)</option>
+                                    <option value="6-8 Years">6-8 Years (Senior)</option>
+                                    <option value="8+ Years">8+ Years (Lead / Expert)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 3: PERMANENT ADDRESS -->
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <i class="fa-solid fa-map-location-dot" style="color: var(--primary);"></i>
+                            Permanent Address
+                        </div>
+                        <div class="form-section-desc">Location and residential information</div>
+                    </div>
+
+                    <div class="form-row-4">
+                        <!-- City -->
+                        <div class="form-group">
+                            <label class="form-label" for="city">City <span style="color: var(--danger);">*</span></label>
+                            <input 
+                                type="text" 
+                                id="city"
+                                name="city" 
+                                class="form-control" 
+                                placeholder="e.g. Bangalore" 
+                                required
+                            >
+                        </div>
+
+                        <!-- District -->
+                        <div class="form-group">
+                            <label class="form-label" for="district">District <span style="color: var(--danger);">*</span></label>
+                            <input 
+                                type="text" 
+                                id="district"
+                                name="district" 
+                                class="form-control" 
+                                placeholder="e.g. Bangalore Urban" 
+                                required
+                            >
+                        </div>
+
+                        <!-- State -->
+                        <div class="form-group">
+                            <label class="form-label" for="state">State <span style="color: var(--danger);">*</span></label>
+                            <input 
+                                type="text" 
+                                id="state"
+                                name="state" 
+                                class="form-control" 
+                                placeholder="e.g. Karnataka" 
+                                required
+                            >
+                        </div>
+
+                        <!-- Nationality -->
+                        <div class="form-group">
+                            <label class="form-label" for="nationality">Nationality <span style="color: var(--danger);">*</span></label>
+                            <input 
+                                type="text" 
+                                id="nationality"
+                                name="nationality" 
+                                class="form-control" 
+                                placeholder="e.g. Indian" 
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <!-- SECTION 4: PROFESSIONAL & PORTFOLIO LINKS (OPTIONAL) -->
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <i class="fa-solid fa-link" style="color: var(--primary);"></i>
+                            Online Profiles & Portfolio <span style="font-size: 11px; font-weight: 500; color: var(--slate-500); margin-left: 6px;">(Optional)</span>
+                        </div>
+                        <div class="form-section-desc">Showcase your coding projects and professional network</div>
+                    </div>
+
+                    <div class="form-row-3">
+                        <!-- LinkedIn Profile -->
+                        <div class="form-group">
+                            <label class="form-label" for="linkedin">LinkedIn Profile</label>
+                            <div class="input-with-icon">
+                                <i class="fa-brands fa-linkedin input-icon" style="color: #0077b5;"></i>
+                                <input 
+                                    type="url" 
+                                    id="linkedin"
+                                    name="linkedin" 
+                                    class="form-control" 
+                                    placeholder="https://linkedin.com/in/..." 
+                                >
+                            </div>
+                        </div>
+
+                        <!-- GitHub Profile -->
+                        <div class="form-group">
+                            <label class="form-label" for="github">GitHub Profile</label>
+                            <div class="input-with-icon">
+                                <i class="fa-brands fa-github input-icon" style="color: #333;"></i>
+                                <input 
+                                    type="url" 
+                                    id="github"
+                                    name="github" 
+                                    class="form-control" 
+                                    placeholder="https://github.com/..." 
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Portfolio Website -->
+                        <div class="form-group">
+                            <label class="form-label" for="portfolio">Portfolio / Personal Website</label>
+                            <div class="input-with-icon">
+                                <i class="fa-solid fa-globe input-icon" style="color: var(--success);"></i>
+                                <input 
+                                    type="url" 
+                                    id="portfolio"
+                                    name="portfolio" 
+                                    class="form-control" 
+                                    placeholder="https://yourportfolio.dev" 
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 5: RESUME UPLOAD DROPZONE -->
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i>
+                            Resume Document (PDF) <span style="color: var(--danger);">*</span>
+                        </div>
+                        <div class="form-section-desc">Upload your PDF resume for automated skill extraction</div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="dropzone-container" id="dropzone">
+                            <input 
+                                type="file" 
+                                name="resume" 
+                                id="resumeInput" 
+                                class="dropzone-file-input" 
+                                accept=".pdf" 
+                                required
+                            >
+                            <div class="dropzone-icon">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                            </div>
+                            <div class="dropzone-title">Click to upload or drag and drop your resume</div>
+                            <div class="dropzone-subtitle">Supported format: PDF only (Max: 10MB)</div>
+
+                            <!-- FILE SELECTED PREVIEW -->
+                            <div class="dropzone-preview" id="filePreview">
+                                <i class="fa-solid fa-file-pdf dropzone-preview-icon"></i>
+                                <div class="dropzone-preview-info">
+                                    <div class="dropzone-preview-name" id="fileName">resume.pdf</div>
+                                    <div class="dropzone-preview-size" id="fileSize">PDF Document</div>
+                                </div>
+                                <i class="fa-solid fa-circle-check" style="color: var(--success); font-size: 20px;"></i>
+                            </div>
+                        </div>
+                        <div class="form-hint">Our parser scans for keywords like Python, Java, SQL, React, DevOps, Linux, UI/UX, and more.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top: 15px;">
+                        <span>Submit Profile & Parse Resume</span>
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+            <div class="card-footer" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <span style="font-size: 13px; color: var(--slate-500);">
+                    <i class="fa-solid fa-shield-halved" style="color: var(--success); margin-right: 4px;"></i>
+                    Your data is stored securely and processed confidentially.
+                </span>
+                <a href="/recruiter" style="font-size: 13px; font-weight: 600;">Are you a recruiter? Sign In</a>
+            </div>
+        </div>
     </div>
-</nav>
+</main>
 
-<div class="card">
-    <h2>Student Registration</h2>
-    <p>Upload your resume for screening</p>
+<!-- JAVASCRIPT FOR DROPZONE INTERACTIVITY -->
+<script>
+    const resumeInput = document.getElementById('resumeInput');
+    const dropzone = document.getElementById('dropzone');
+    const filePreview = document.getElementById('filePreview');
+    const fileName = document.getElementById('fileName');
+    const fileSize = document.getElementById('fileSize');
 
-    <form method="post" enctype="multipart/form-data">
+    // Handle Drag & Drop styles
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            dropzone.classList.add('dragover');
+        });
+    });
 
-        <label>Full Name</label>
-        <input type="text" name="name" placeholder="Enter your full name" required>
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+        });
+    });
 
-        <label>Email ID</label>
-        <input type="email" name="email" placeholder="Enter your email" required>
+    // Handle File Selection
+    resumeInput.addEventListener('change', function() {
+        if (this.files && this.files.length > 0) {
+            const file = this.files[0];
+            fileName.textContent = file.name;
+            const sizeInKb = (file.size / 1024).toFixed(1);
+            fileSize.textContent = sizeInKb > 1024 ? (sizeInKb / 1024).toFixed(2) + ' MB' : sizeInKb + ' KB';
+            filePreview.classList.add('active');
+        } else {
+            filePreview.classList.remove('active');
+        }
+    });
+</script>
 
-        <label>Education</label>
-        <input type="text" name="education" placeholder="Eg: B.Tech CSE" required>
-
-        <label>Year of Passing</label>
-        <input type="text" name="year" placeholder="Eg: 2025" required>
-
-        <label>Resume (PDF)</label>
-        <input type="file" name="resume" accept=".pdf" required>
-
-        <button type="submit">Submit</button>
-    </form>
-</div>
+<!-- FOOTER -->
+<footer class="app-footer">
+    <div class="footer-container">
+        <div class="brand-logo" style="font-size: 15px;">
+            <div class="brand-icon" style="width: 24px; height: 24px; font-size: 12px;">
+                <i class="fa-solid fa-bolt-lightning"></i>
+            </div>
+            <span>SkillSync</span>
+        </div>
+        <p>© 2026 SkillSync Candidate Portal</p>
+    </div>
+</footer>
 
 </body>
 </html>
+
+

@@ -1,36 +1,172 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>SkillSync</title>
-    <link rel="stylesheet" href="/static/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillSync - Automated Resume Screening & Talent Matching</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 
-<nav>
-    <div class="nav-left">
-        <a href="/">Back</a>
-    </div>
-    <div class="nav-right">
-        <a href="/">Home</a>
-    </div>
-</nav>
-
-<div class="hero">
-    <h1>SkillSync</h1>
-    <p class="tagline">Automated Resume Screening System</p>
-
-    <div class="action-boxes">
-        <a href="/recruiter" class="action-card recruiter">
-            <h3>Recruiter Login</h3>
-            <p>Find the right candidates by skill</p>
+<!-- NAVIGATION -->
+<header class="navbar">
+    <div class="nav-container">
+        <a href="/" class="brand-logo">
+            <div class="brand-icon">
+                <i class="fa-solid fa-bolt-lightning"></i>
+            </div>
+            <span class="brand-text">Skill<span>Sync</span></span>
         </a>
 
-        <a href="/student" class="action-card student">
-            <h3>Student Registration</h3>
-            <p>Upload resume and get discovered</p>
-        </a>
+        <nav class="nav-menu">
+            <a href="/" class="nav-link active">
+                <i class="fa-solid fa-house"></i> Home
+            </a>
+            <a href="/student" class="nav-link">
+                <i class="fa-solid fa-graduation-cap"></i> For Students
+            </a>
+            <a href="/recruiter" class="nav-btn-primary">
+                <i class="fa-solid fa-user-tie"></i> Recruiter Portal
+            </a>
+        </nav>
     </div>
-</div>
+</header>
+
+<!-- MAIN CONTENT -->
+<main class="main-container">
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <i class="fa-solid {% if category == 'success' %}fa-circle-check{% elif category == 'danger' %}fa-circle-xmark{% else %}fa-circle-info{% endif %}"></i>
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- HERO SECTION -->
+    <section class="hero-wrapper">
+        <div class="hero-pill">
+            <i class="fa-solid fa-sparkles"></i> AI-Powered Resume Screening & Parsing
+        </div>
+        <h1 class="hero-title">
+            Intelligent Resume Screening for <span>Next-Gen Hiring</span>
+        </h1>
+        <p class="hero-description">
+            SkillSync bridges talent and opportunities with instant PDF resume parsing, automated skill extraction, and one-click candidate shortlisting.
+        </p>
+
+        <!-- DUAL PORTAL CARDS -->
+        <div class="portal-grid">
+            <!-- Recruiter Card -->
+            <div class="portal-card recruiter">
+                <div>
+                    <div class="portal-icon">
+                        <i class="fa-solid fa-briefcase"></i>
+                    </div>
+                    <h2 class="portal-title">Recruiter Portal</h2>
+                    <p class="portal-text">
+                        Search and filter candidates by required technical skills, evaluate parsed profiles, and manage shortlists with batch outreach.
+                    </p>
+                    <ul class="portal-features">
+                        <li><i class="fa-solid fa-circle-check"></i> Multi-skill query matching</li>
+                        <li><i class="fa-solid fa-circle-check"></i> Instant resume preview in browser</li>
+                        <li><i class="fa-solid fa-circle-check"></i> Automated candidate email notifications</li>
+                    </ul>
+                </div>
+                <a href="/recruiter" class="btn btn-primary btn-lg btn-block">
+                    <span>Recruiter Login</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Student Card -->
+            <div class="portal-card student">
+                <div>
+                    <div class="portal-icon">
+                        <i class="fa-solid fa-file-invoice"></i>
+                    </div>
+                    <h2 class="portal-title">Student Portal</h2>
+                    <p class="portal-text">
+                        Submit your PDF resume to have your skills automatically recognized, indexed, and matched with top job opportunities.
+                    </p>
+                    <ul class="portal-features">
+                        <li><i class="fa-solid fa-circle-check"></i> Instant PDF text & skill parsing</li>
+                        <li><i class="fa-solid fa-circle-check"></i> Free candidate profile indexing</li>
+                        <li><i class="fa-solid fa-circle-check"></i> Get notified directly when shortlisted</li>
+                    </ul>
+                </div>
+                <a href="/student" class="btn btn-success btn-lg btn-block">
+                    <span>Submit Your Resume</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- HOW IT WORKS -->
+        <div class="section-header">
+            <span class="section-tag">Streamlined Process</span>
+            <h2 class="section-title">How SkillSync Works</h2>
+        </div>
+
+        <div class="workflow-grid">
+            <div class="workflow-card">
+                <span class="workflow-number">01</span>
+                <div class="workflow-icon">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                </div>
+                <h3 class="workflow-title">Upload Resume</h3>
+                <p class="workflow-desc">Students upload their PDF resume and educational background through the secure portal.</p>
+            </div>
+
+            <div class="workflow-card">
+                <span class="workflow-number">02</span>
+                <div class="workflow-icon">
+                    <i class="fa-solid fa-brain"></i>
+                </div>
+                <h3 class="workflow-title">Smart Extraction</h3>
+                <p class="workflow-desc">The parser scans text for programming languages, frameworks, databases, and key technologies.</p>
+            </div>
+
+            <div class="workflow-card">
+                <span class="workflow-number">03</span>
+                <div class="workflow-icon">
+                    <i class="fa-solid fa-filter"></i>
+                </div>
+                <h3 class="workflow-title">Search & Match</h3>
+                <p class="workflow-desc">Recruiters filter profiles by target skills and instantly pinpoint matching talent.</p>
+            </div>
+
+            <div class="workflow-card">
+                <span class="workflow-number">04</span>
+                <div class="workflow-icon">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </div>
+                <h3 class="workflow-title">Batch Notification</h3>
+                <p class="workflow-desc">Shortlist top candidates and send customized interview invitations in one single click.</p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- FOOTER -->
+<footer class="app-footer">
+    <div class="footer-container">
+        <div class="brand-logo" style="font-size: 16px;">
+            <div class="brand-icon" style="width: 28px; height: 28px; font-size: 14px;">
+                <i class="fa-solid fa-bolt-lightning"></i>
+            </div>
+            <span>SkillSync</span>
+        </div>
+        <p>© 2026 SkillSync Automated Resume Screening. Designed for rapid, bias-free talent discovery.</p>
+    </div>
+</footer>
 
 </body>
 </html>
+

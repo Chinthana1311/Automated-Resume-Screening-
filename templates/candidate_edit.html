@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Candidate Profile - SkillSync</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<header class="navbar">
+    <div class="nav-container">
+        <a href="/" class="brand-logo">
+            <div class="brand-icon">
+                <i class="fa-solid fa-bolt-lightning"></i>
+            </div>
+            <span class="brand-text">Skill<span>Sync</span></span>
+        </a>
+
+        <nav class="nav-menu">
+            <a href="/dashboard" class="nav-link active">
+                <i class="fa-solid fa-table-columns"></i> Dashboard
+            </a>
+            <a href="/shortlist" class="nav-link">
+                <i class="fa-solid fa-star"></i> Shortlist
+            </a>
+            <a href="/logout" class="nav-link" style="color: var(--danger);">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+            </a>
+        </nav>
+    </div>
+</header>
+
+<!-- MAIN CONTENT -->
+<main class="main-container">
+    <div class="medium-container">
+
+        <div class="results-header" style="margin-bottom: 20px;">
+            <div>
+                <h1 style="font-size: 24px; font-weight: 800; color: var(--slate-900);">Edit Candidate Record</h1>
+                <p style="color: var(--slate-500); font-size: 13px;">Modify candidate details, experience level, location, or replace the resume file.</p>
+            </div>
+            <a href="/dashboard#candidate-{{ candidate.id }}" class="btn btn-secondary btn-sm">
+                <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div style="display: flex; align-items: center; gap: 14px;">
+                    <div class="candidate-avatar" style="width: 44px; height: 44px; font-size: 16px;">
+                        {{ candidate.name[:2]|upper }}
+                    </div>
+                    <div>
+                        <h2 class="card-title" style="font-size: 18px;">{{ candidate.name }}</h2>
+                        <span class="card-subtitle">Candidate ID: #{{ candidate.id }} &bull; {{ candidate.email }}</span>
+                    </div>
+                </div>
+                {% if candidate.shortlisted %}
+                    <span class="candidate-badge-shortlisted">
+                        <i class="fa-solid fa-check"></i> Shortlisted
+                    </span>
+                {% endif %}
+            </div>
+
+            <div class="card-body">
+                <form method="POST" action="/candidate/edit/{{ candidate.id }}" enctype="multipart/form-data">
+                    
+                    <!-- SECTION 1: PERSONAL & CONTACT -->
+                    <div class="form-section" style="margin-top: 0;">
+                        <div class="form-section-title">
+                            <i class="fa-solid fa-user-pen" style="color: var(--primary);"></i>
+                            Personal & Contact Details
+                        </div>
+                    </div>
+
+                    <div class="form-row-3">
+                        <!-- Name -->
+                        <div class="form-group">
+                            <label class="form-label" for="name">Full Name <span style="color: var(--danger);">*</span></label>
+                            <div class="input-with-icon">
+                                <i class="fa-solid fa-user input-icon"></i>
+                                <input 
+                                    type="text" 
+                                    id="name" 
+                                    name="name" 
+                                    class="form-control" 
+                                    value="{{ candidate.name }}" 
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="form-group">
+                            <label class="form-label" for="email">Email Address <span style="color: var(--danger);">*</span></label>
+                            <div class="input-with-icon">
+                                <i class="fa-solid fa-envelope input-icon"></i>
+                                <input 
+                                    type="email" 
+                                    id="email" 
+                                    name="email" 
+                                    class="form-control" 
+                                    value="{{ candidate.email }}" 
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Phone -->
+                        <div class="form-group">
+                            <label class="form-label" for="phone">Mobile Number</label>
+                            <div class="input-with-icon">
+                                <i class="fa-solid fa-phone input-icon"></i>
+                                <input 
+                                    type="tel" 
+                                    id="phone" 
+                                    name="phone" 
+                                    class="form-control" 
+                                    value="{{ candidate.phone }}" 
+                                    placeholder="+91 ..."
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 2: ACADEMIC & EXPERIENCE -->
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <i class="fa-solid fa-graduation-cap" style="color: var(--primary);"></i>
+                            Education & Experience
+                        </div>
+                    </div>
+
+                    <div class="form-row-3">
+                        <!-- Education -->
+                        <div class="form-group">
+                            <label class="form-label" for="education">Degree & Major</label>
+                            <div class="input-with-icon">
+                                <i class="fa-solid fa-school input-icon"></i>
+                                <input 
+                                    type="text" 
+                                    id="education" 
+                                    name="education" 
+                                    class="form-control" 
+                                    value="{{ candidate.education }}"
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Year -->
+                        <div class="form-group">
+                            <label class="form-label" for="year">Graduation Year</label>
+                            <div class="input-with-icon">
+                                <i class="fa-solid fa-calendar input-icon"></i>
+                                <input 
+                                    type="text" 
+                                    id="year" 
+                                    name="year" 
+                                    class="form-control" 
+                                    value="{{ candidate.year }}"
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Experience Dropdown -->
+                        <div class="form-group">
+                            <label class="form-label" for="experience">Years of Experience</label>
+                            <div class="input-with-icon">
+                                <i class="fa-solid fa-briefcase input-icon"></i>
+                                <select id="experience" name="experience" class="form-control">
+                                    <option value="0-2 Years" {% if '0-2' in candidate.experience %}selected{% endif %}>0-2 Years</option>
+                                    <option value="3-5 Years" {% if '3-5' in candidate.experience %}selected{% endif %}>3-5 Years</option>
+                                    <option value="6-8 Years" {% if '6-8' in candidate.experience %}selected{% endif %}>6-8 Years</option>
+                                    <option value="8+ Years" {% if '8+' in candidate.experience %}selected{% endif %}>8+ Years</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 3: PERMANENT ADDRESS -->
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <i class="fa-solid fa-map-location-dot" style="color: var(--primary);"></i>
+                            Permanent Address
+                        </div>
+                    </div>
+
+                    <div class="form-row-4">
+                        <div class="form-group">
+                            <label class="form-label" for="city">City</label>
+                            <input type="text" id="city" name="city" class="form-control" value="{{ candidate.city }}" placeholder="City">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="district">District</label>
+                            <input type="text" id="district" name="district" class="form-control" value="{{ candidate.district }}" placeholder="District">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="state">State</label>
+                            <input type="text" id="state" name="state" class="form-control" value="{{ candidate.state }}" placeholder="State">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="nationality">Nationality</label>
+                            <input type="text" id="nationality" name="nationality" class="form-control" value="{{ candidate.nationality }}" placeholder="Nationality">
+                        </div>
+                    </div>
+
+                    <!-- SECTION 4: SOCIAL & PORTFOLIO LINKS -->
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <i class="fa-solid fa-link" style="color: var(--primary);"></i>
+                            Professional Links
+                        </div>
+                    </div>
+
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label class="form-label" for="linkedin">LinkedIn URL</label>
+                            <div class="input-with-icon">
+                                <i class="fa-brands fa-linkedin input-icon" style="color: #0077b5;"></i>
+                                <input type="url" id="linkedin" name="linkedin" class="form-control" value="{{ candidate.linkedin }}" placeholder="https://linkedin.com/in/...">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="github">GitHub URL</label>
+                            <div class="input-with-icon">
+                                <i class="fa-brands fa-github input-icon" style="color: #333;"></i>
+                                <input type="url" id="github" name="github" class="form-control" value="{{ candidate.github }}" placeholder="https://github.com/...">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="portfolio">Portfolio Website</label>
+                            <div class="input-with-icon">
+                                <i class="fa-solid fa-globe input-icon" style="color: var(--success);"></i>
+                                <input type="url" id="portfolio" name="portfolio" class="form-control" value="{{ candidate.portfolio }}" placeholder="https://...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 5: RESUME & SKILLS -->
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i>
+                            Resume & Skills
+                        </div>
+                    </div>
+
+                    <div style="background: var(--slate-50); padding: 18px; border-radius: var(--radius-md); margin-bottom: 20px; border: 1px solid var(--slate-200);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
+                            <div>
+                                <span style="font-size: 13px; font-weight: 600; color: var(--slate-700);">Current Resume:</span>
+                                <span style="font-size: 13px; color: var(--slate-600); margin-left: 6px;">{{ candidate.resume }}</span>
+                            </div>
+                            <a href="/uploads/{{ candidate.resume }}" target="_blank" class="btn btn-secondary btn-sm">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i> Preview Current Resume
+                            </a>
+                        </div>
+
+                        <!-- Current Detected Skills -->
+                        <div>
+                            <span style="font-size: 12px; font-weight: 600; color: var(--slate-600); display: block; margin-bottom: 6px;">Indexed Skills:</span>
+                            <div class="candidate-skills">
+                                {% for s in candidate.skills %}
+                                    <span class="skill-tag">{{ s }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 14px;">
+                            <label class="form-label" style="font-size: 12px;">Upload Replacement PDF Resume (Optional):</label>
+                            <input type="file" name="resume" accept=".pdf" class="form-control" style="height: auto; padding: 8px 12px; font-size: 13px;">
+                            <div class="form-hint">Uploading a new PDF will automatically re-extract and refresh the candidate's skills.</div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
+                        <a href="/dashboard#candidate-{{ candidate.id }}" class="btn btn-secondary btn-lg">Cancel</a>
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span>Save Candidate Changes</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- FOOTER -->
+<footer class="app-footer">
+    <div class="footer-container">
+        <div class="brand-logo" style="font-size: 15px;">
+            <div class="brand-icon" style="width: 24px; height: 24px; font-size: 12px;">
+                <i class="fa-solid fa-bolt-lightning"></i>
+            </div>
+            <span>SkillSync</span>
+        </div>
+        <p>© 2026 SkillSync Recruiter Portal</p>
+    </div>
+</footer>
+
+</body>
+</html>
